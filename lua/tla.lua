@@ -5,6 +5,7 @@ local Utils = require("tla.utils")
 local Check = require("tla.check")
 local Config = require("tla.config")
 local Install = require("tla.install")
+local Library = require("tla.library")
 
 local M = {}
 
@@ -12,6 +13,12 @@ local M = {}
 M.check = function()
   local tla_file_path = Utils.get_current_file_path()
   local cfg_file_path = tla_file_path:gsub("%.tla$", ".cfg")
+  -- Copy so per-buffer options never leak into the shared config.
+  local java_opts = vim.deepcopy(Config.java_opts)
+  local lib_dirs = Library.resolve(Config.library_path, tla_file_path, Config.library_root_markers)
+  if #lib_dirs > 0 then
+    table.insert(java_opts, "-DTLA-Library=" .. table.concat(lib_dirs, Library.path_sep))
+  end
   local check_args = {
     "-cp",
     Config.tla2tools,
@@ -27,7 +34,8 @@ M.check = function()
     cfg_file_path,
   }
   vim.inspect(check_args)
-  Check.make_check_job(tla_file_path, check_args, Config):start()
+  local job_config = vim.tbl_extend("force", Config, { java_opts = java_opts })
+  Check.make_check_job(tla_file_path, check_args, job_config):start()
 end
 
 -- Translate PlusCal in current file into TLA+
@@ -92,6 +100,8 @@ M.setup = function(user_config)
   end
 
   config.java_opts = user_config["java_opts"] or { "-XX:+UseParallelGC" }
+  config.library_path = user_config["library_path"]
+  config.library_root_markers = user_config["library_root_markers"]
   if user_config["tla2tools"] then
     config.tla2tools = Path:new(user_config["tla2tools"]).filename
   else
