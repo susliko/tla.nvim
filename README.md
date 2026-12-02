@@ -64,6 +64,16 @@ require("tla").setup{
 
   -- Only needed if you don't wont automatic tla2tools installation
   tla2tools = "path/to/tla2tools.jar", 
+
+  -- Extra directories TLC searches for EXTENDS/INSTANCE modules (-DTLA-Library).
+  --   nil (default): only the spec's own directory
+  --   "auto": every directory with .tla files under the project root (needs Neovim >= 0.10)
+  --   { "dir1", "dir2" }: fixed list
+  --   function(tla_file) return { ... } end: computed per check
+  library_path = nil,
+
+  -- Root markers used by "auto"; the nearest match wins, checked in list order.
+  library_root_markers = { ".tlaroot", ".git" },
 }
 ```
 

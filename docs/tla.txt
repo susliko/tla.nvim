@@ -37,6 +37,22 @@ todo
 ================================================================================
 SETTINGS                                                  *tla-settings*
 todo
+
+                                                          *tla-library_path*
+library_path
+    Extra directories TLC searches for EXTENDS/INSTANCE modules. They are
+    passed to TLC as `-DTLA-Library`. Only used by `:TlaCheck`.
+      nil (default)   only the spec's own directory
+      "auto"          every directory with .tla files under the project root
+                      (needs Neovim >= 0.10)
+      { "dir1", ... } fixed list of directories
+      function        `function(tla_file) return { ... } end`, called on
+                      every check
+
+                                                   *tla-library_root_markers*
+library_root_markers
+    Root markers used by "auto". The nearest match wins, markers are checked
+    in list order. Default: { ".tlaroot", ".git" }
 ================================================================================
 COMMANDS                                                  *tla-commands*
 todo
